@@ -1,5 +1,6 @@
-# TP Final - G08
+### Pipeline de datos y dashboard analítico para sistemas de bicicletas públicas
 
+Proyecto académico grupal desarrollado como trabajo final.
 ---
 
 ## Integrantes
@@ -228,11 +229,27 @@ LIMIT 10;
 
 ## Como levantar el stack
 
-La API de CityBikes no necesita key: el stack levanta sin completar nada.
+La API de CityBikes no necesita una API key. Antes del primer arranque, creá tu archivo local 
+`.env` a partir de `.env.example`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+En macOS o Linux, usá `cp .env.example .env`.
+
+Generá una clave aleatoria para Airflow:
 
 ```bash
-cd TpFinal/grupos/G08/
-docker compose up -d --build   # el .env ya viene en el repo
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Copiá el resultado en `.env`, como valor de `AIRFLOW__WEBSERVER__SECRET_KEY`. No subas `.env` al repositorio; queda para tu entorno local.
+
+Luego, desde la carpeta del proyecto, levantá el stack:
+
+```bash
+docker compose up -d --build
 # Esperar ~30s a que Airflow termine de inicializar
 ```
 
@@ -252,7 +269,7 @@ docker compose down -v         # apaga y BORRA volumenes (cuidado)
 Sigue el **"Esqueleto de entrega"** de [`TpFinal/README.md`](../../README.md), con algunas carpetas propias que los DAGs usan con rutas fijas.
 
 ```
-TpFinal/grupos/G08/
+CityBikes/
 ├── README.md
 ├── docker-compose.yml              # warehouse + airflow_db + airflow + dashboard
 ├── Dockerfile                      # imagen Airflow custom (apache/airflow:3.1.5)
@@ -281,7 +298,6 @@ TpFinal/grupos/G08/
 │   │   └── caba_barrios.geojson    # poligonos para asignar zona en silver
 │   ├── raw/                        # payloads de la API (.json.gz), no se versionan
 │   └── quarantine/                 # payloads rechazados por bronze, no se versionan
-├── credentials/                    # vacia; no se versiona
 └── dashboard/                      # Streamlit sobre gold (http://localhost:8501)
     ├── Dockerfile
     ├── app.py                      # portada: preguntas, paginas y resumen
