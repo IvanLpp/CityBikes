@@ -268,42 +268,57 @@ docker compose down -v         # apaga y BORRA volumenes (cuidado)
 
 ## Estructura del proyecto
 
-Sigue el **"Esqueleto de entrega"** de [`TpFinal/README.md`](../../README.md), con algunas carpetas propias que los DAGs usan con rutas fijas.
-
 ```
 CityBikes/
-├── README.md
-├── docker-compose.yml              # warehouse + airflow_db + airflow + dashboard
-├── Dockerfile                      # imagen Airflow custom (apache/airflow:3.1.5)
-├── Dockerfile.postgres             # Postgres 17 con init.sql adentro
-├── init.sql                        # CREATE SCHEMA bronze, silver, gold
-├── init-airflow.sh                 # arranque de Airflow standalone (usuario admin/admin)
-├── requirements.txt
-├── .env                            # se versiona: credenciales de juguete
-├── .gitignore
-├── dags/
-│   ├── 01-bronze/
-│   │   └── citybikes_bronze.py     # API -> zona raw -> bronze
-│   ├── 02-silver/
-│   │   └── citybikes_silver.py     # limpieza, tipado, contrato, cuarentena, zonas
-│   ├── 03-gold/
-│   │   └── citybikes_gold.py       # modelo dimensional (dim_* + fact_*)
-│   └── common/                     # codigo compartido (fuera del parseo de Airflow por .airflowignore)
-│       ├── assets.py               # assets que encadenan bronze -> silver -> gold
-│       ├── contracts.py            # lectura del contrato, modelo Pydantic y quality_rules
-│       ├── derivadas.py            # columnas derivadas de silver
-│       └── zonas.py                # asignacion de zona por coordenadas
-├── data/                           # montado en /opt/airflow/data
-│   ├── contracts/
-│   │   └── citybikes_stations.yaml # data contract: schema, reglas y redes a consultar
-│   ├── geo/
-│   │   └── caba_barrios.geojson    # poligonos para asignar zona en silver
-│   ├── raw/                        # payloads de la API (.json.gz), no se versionan
-│   └── quarantine/                 # payloads rechazados por bronze, no se versionan
-└── dashboard/                      # Streamlit sobre gold (http://localhost:8501)
-    ├── Dockerfile
-    ├── app.py                      # portada: preguntas, paginas y resumen
-    ├── db.py                       # conexion, consultas cacheadas y espera de gold
-    ├── comun.py                    # selectores y helpers compartidos por las paginas
-    └── pages/                      # una pagina por pregunta de negocio (1 a 6)
+|-- README.md
+|-- docker-compose.yml              # warehouse + airflow_db + airflow + dashboard
+|-- Dockerfile                      # imagen Airflow custom (apache/airflow:3.1.5)
+|-- Dockerfile.postgres             # Postgres 17 con init.sql adentro
+|-- init.sql                        # CREATE SCHEMA bronze, silver, gold
+|-- init-airflow.sh                 # arranque de Airflow standalone (usuario admin/admin)
+|-- requirements.txt                # dependencias de Airflow
+|-- .env.example                    # se versiona: credenciales de juguete
+|-- .gitignore
+|-- dags/
+|   |-- .airflowignore              # excluye common del parseo de DAGs
+|   |-- .gitkeep
+|   |-- 01-bronze/
+|   |   `-- citybikes_bronze.py     # API -> zona raw -> bronze
+|   |-- 02-silver/
+|   |   `-- citybikes_silver.py     # limpieza, tipado, contrato, cuarentena, zonas
+|   |-- 03-gold/
+|   |   |-- .gitkeep
+|   |   `-- citybikes_gold.py       # modelo dimensional (dim_* + fact_*)
+|   `-- common/                     # codigo compartido
+|       |-- __init__.py
+|       |-- assets.py               # assets que encadenan bronze -> silver -> gold
+|       |-- contracts.py            # lectura del contrato, modelo Pydantic y quality_rules
+|       |-- derivadas.py            # columnas derivadas de silver
+|       `-- zonas.py                # asignacion de zona por coordenadas
+|-- data/                           # montado en /opt/airflow/data
+|   |-- contracts/
+|   |   `-- citybikes_stations.yaml # data contract: schema, reglas y redes a consultar
+|   |-- geo/
+|   |   `-- caba_barrios.geojson    # poligonos para asignar zona en silver
+|   |-- quarantine/
+|   |   `-- .gitkeep
+|   `-- raw/
+|       `-- .gitkeep
+`-- dashboard/                      # Streamlit sobre gold (http://localhost:8501)
+    |-- .streamlit/
+    |   `-- config.toml             # configuracion de Streamlit
+    |-- Dockerfile
+    |-- app.py                      # portada: preguntas, paginas y resumen
+    |-- comun.py                    # selectores y helpers compartidos por las paginas
+    |-- db.py                       # conexion, consultas cacheadas y espera de gold
+    |-- requirements.txt            # dependencias del dashboard
+    `-- pages/                      # paginas 1 a 7, incluida la vista de mapa
+        |-- .gitkeep
+        |-- 1_Sin_bicis_por_estacion.py
+        |-- 2_Sin_bicis_por_zona.py
+        |-- 3_Duracion_episodios.py
+        |-- 4_Vaciamiento_y_llenado.py
+        |-- 5_Uso_por_estacion.py
+        |-- 6_Capacidad_disponible.py
+        `-- 7_Mapa.py
 ```
