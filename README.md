@@ -39,6 +39,14 @@ Criterios comunes:
 - Los horarios van en hora de Argentina (`snapshot_local`).
 - Los porcentajes se calculan sobre los snapshots que efectivamente llegaron, no sobre 288 por día: si una red falla en una corrida, ese snapshot no existe.
 
+## Dashboard
+
+Capturas de las páginas del dashboard:
+
+![Dashboard: sin bicis por estación](docs/img/sin_bicis.png)
+![Dashboard: tipo de uso](docs/img/scatter_uso.png)
+![Dashboard: mapa](docs/img/mapa_citybikes.png)
+
 ## Modelo de datos
 
 ### Bronze
